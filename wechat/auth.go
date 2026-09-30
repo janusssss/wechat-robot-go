@@ -289,3 +289,27 @@ func (a *Auth) pollUntilComplete(ctx context.Context, qrcode string) (*QRCodeSta
 		}
 	}
 }
+
+func (a *Auth) TryLogin(ctx context.Context) bool {
+	creds, err := a.store.Load()
+	if err != nil {
+		a.logger.Warn("failed to load credentials", "error", err)
+		return false
+	}
+	if creds == nil || creds.BotToken == "" {
+		return false
+	}
+
+	a.client.SetToken(creds.BotToken)
+	if creds.BaseURL != "" {
+		a.client.SetBaseURL(creds.BaseURL)
+	}
+
+	valid, validationErr := a.ValidateCredentials(ctx)
+	if validationErr != nil {
+		a.logger.Warn("credential validation error", "error", validationErr)
+		return false
+	}
+
+	return valid
+}

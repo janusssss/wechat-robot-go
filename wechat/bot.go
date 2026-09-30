@@ -109,6 +109,10 @@ func (b *Bot) Login(ctx context.Context, onQRCode func(qrCodeImgContent string))
 	return b.auth.Login(ctx, onQRCode)
 }
 
+func (b *Bot) TryLogin(ctx context.Context) bool {
+	return b.auth.TryLogin(ctx)
+}
+
 // OnMessage registers a handler for incoming user messages.
 // Only one handler can be registered; subsequent calls replace the previous handler.
 func (b *Bot) OnMessage(handler MessageHandler) {
